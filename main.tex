@@ -1,142 +1,125 @@
-% chktex-file 1
-% chktex-file 19
-\documentclass[6pt,pdf,utf8,russian]{beamer}
+\documentclass[pdf]{beamer}
 
 \usetheme[progressbar=frametitle]{metropolis}
-\usepackage{appendixnumberbeamer}
 
-\usepackage{booktabs}
-\usepackage[scale=2]{ccicons}
-
-\usepackage{pgfplots}
-\usepgfplotslibrary{dateplot}
-
-\usepackage{xspace}
-\newcommand{\themename}{\textbf{\textsc{metropolis}}\xspace}
-
-\usepackage[T2A]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage[russian]{babel}
-
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
 \usepackage{amssymb,amsmath}
-\usepackage[utf8]{inputenc}
-\usepackage{mathrsfs}
-\usepackage[matrix,arrow,curve]{xy}
 
-\title{Алгоритмы регистрации облаков точек}
-\author{Немеш Норберт}
+\title{Point Cloud Registration Algorithms}
+\author{Norbert T. Nemesh}
+\date{}
 \begin{document}
 
 \maketitle
 
-\section{Введение}
+\section{Introduction}
 
-\begin{frame}[fragile]{Трехмерные изображения}
+\begin{frame}[fragile]{Three-dimensional sensing}
     \begin{block}{}
-        В последнее десятилетие стали достаточно распространены и доступны
-        устройства для получения трехмерных изображений.
+        A 3D sensor samples the shape of objects and their surroundings.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Основное преимущество --- более точное описание объектов.
+        Depth measurements let us estimate distances and align observations from different viewpoints.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Применения:
+        Applications:
         \begin{itemize}
-            \item Восстановление 3D моделей
-            \item Инспекция состояния зданий
-            \item Локализация в робототехнике
-            \item ...
+            \item 3D reconstruction
+            \item Building inspection
+            \item Robot localization
         \end{itemize}
     \end{block}
 \end{frame}
 
-\begin{frame}[fragile]{Облака точек}
+\begin{frame}[fragile]{Point clouds}
     \begin{block}{}
-        Более распространенное название --- облако точек.
+        A point cloud represents a scene through discrete samples of its geometry.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{figure}
-        \includegraphics[width=0.6\textwidth]{images/point_cloud_example.jpg}
+        \includegraphics[width=0.6\textwidth,height=0.63\textheight,keepaspectratio]{images/point_cloud_example.jpg}
     \end{figure}
 
 \end{frame}
 
 
-\begin{frame}[fragile]{Облака точек. Определение}
+\begin{frame}[fragile]{What is a point cloud?}
     \begin{block}{}
-        Точка --- кортеж чисел содержащий координаты точки и возможно некоторые дополнительные
-        атрибуты учитывающие специфику сенсора. Координаты точки даются в системе координат сеносра.
+        Each point records three coordinates in a specified reference frame.
+        A point may also carry attributes such as color or return intensity.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Пример: координаты $x$, $y$, $z$ и цвет в формате $RGB$.
+        Example: coordinates $x$, $y$, and $z$, with RGB color.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Облако точек -- множество точек и возможно некоторая дополнительная информация
-        учитывающая специфику сенсора из которого получено облако.
+        A point cloud collects these points and may store cloud-level information:
         \[
-            C = (\{p_1,\ldots,p_n\}, \ldots)
+            C = (\{p_1,\ldots,p_n\}, \ldots).
         \]
-        Пример дополнительной информации: порядок точек в облаке.
+        For example, an organized cloud can retain the sensor's row and column layout.
     \end{block}
 \end{frame}
 
-\section{Типы облаков точек}
+\section{Acquiring point clouds}
 
-\begin{frame}[fragile]{Способы получения облаков точек}
+\begin{frame}[fragile]{How to acquire point clouds}
     \begin{block}{}
-        Структура облака и свойства точек зависят от способа получения.
+        The sensing method determines which parts of the scene we sample
+        and what attributes we record.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Пассивный способ --- используем свет приходящий от объекта и
-        с помощью дополнительных вычислений строим облако точек.
+        Passive methods use available light and reconstruct depth computationally.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Активный способ --- излучаем свет и по отражениям восстанавливаем облако точек.
+        Active methods emit a signal and infer depth from its return or
+        observed projection pattern.
     \end{block}
 \end{frame}
 
-\begin{frame}[fragile]{Пассивный способ. Structure from motion}
+\begin{frame}[fragile]{Passive sensing: Structure from motion}
     \begin{block}{}
-        Движемся вокруг объекта и делаем снимки, по
-        изменению положения ключевых точкек на изображении и известной собственной
-        траектории восстанавливаем облако
+        Capture overlapping views of a static scene from different positions.
+        Match image features across views to estimate camera poses and recover
+        sparse 3D structure. See the \href{https://colmap.github.io/tutorial}{COLMAP tutorial}.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{figure}
-        \includegraphics[width=0.9\textwidth]{images/structure_from_motion.jpg}
+        \includegraphics[width=0.9\textwidth,height=0.56\textheight,keepaspectratio]{images/structure_from_motion.jpg}
     \end{figure}
 
 \end{frame}
 
-\begin{frame}[fragile]{Пассивный способ. Multi view stereo}
+\begin{frame}[fragile]{Passive sensing: Multi-view stereo}
     \begin{block}{}
-        Получаем изображение с двух близкорасположенных камер. Зная взаимное расположение камер
-        и их внутренние характеристики восстанавливаем облако точек.
+        Given overlapping images and their camera intrinsics and poses,
+        estimate depth in each view and combine the results into a denser
+        point cloud. Camera poses can come from structure from motion.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{figure}
         \includegraphics[width=\textwidth]{images/multi_view_stereo.png}
@@ -144,286 +127,294 @@
 
 \end{frame}
 
-\begin{frame}[fragile]{Активный способ. Time of flight}
+\begin{frame}[fragile]{Active sensing: Time of flight}
     \begin{block}{}
-        Выпускаем в различных направлениях сигналы, находим время до возврата, оцениваем расстояние
-        до препятствия и восстанавливаем облако точек.
+        Emit pulses in different directions and measure their round-trip
+        travel time. Multiply that time by the signal speed and divide by two
+        to estimate range. Combine each range with its direction to obtain a 3D point.
 
-        Пример: лидар
+        Example: pulsed time-of-flight lidar.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{figure}
-        \includegraphics[width=0.9\textwidth]{images/time_of_flight.jpg}
+        \includegraphics[width=0.9\textwidth,height=0.40\textheight,keepaspectratio]{images/time_of_flight.jpg}
     \end{figure}
 
 \end{frame}
 
-\begin{frame}[fragile]{Активный способ. Structured light}
+\begin{frame}[fragile]{Active sensing: Structured light}
     \begin{block}{}
-        Проецируем на объект свет опрделенного формата, по искажениям восстанавливаем
-        облако точек.
+        Project a known light pattern onto the scene. The camera observes
+        the pattern from a different viewpoint, and the calibrated geometry
+        of the camera and projector lets us triangulate depth.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{figure}
-        \includegraphics[width=\textwidth]{images/structured_light.jpg}
+        \includegraphics[width=\textwidth,height=0.49\textheight,keepaspectratio]{images/structured_light.jpg}
     \end{figure}
 
 \end{frame}
 
-\begin{frame}[fragile]{Облака точек. Проблемы описания окружения}
+\begin{frame}[fragile]{Limitations of a point cloud}
     \begin{block}{}
-        Ограничения:
+        Typical limitations:
         \begin{itemize}
-            \item Окклюзии
-            \item Плохое покрытие точками на больших расстояниях
-            \item Ограниченный угол обзора
-            \item Шумные показания сенсоров, неточные координаты
-            \item У лидаров могут быть лишние точки, из-за отраженных лучей
+            \item Occlusions
+            \item Sparse sampling at long range
+            \item Limited field of view
+            \item Measurement noise and inaccurate coordinates
+            \item Spurious lidar returns from multiple reflections
         \end{itemize}
     \end{block}
 
 \end{frame}
 
-\section{Регистрация облаков точек}
+\section{Point cloud registration}
 
-\begin{frame}[fragile]{Проблемы описания окружения}
+\begin{frame}[fragile]{Why combine scans?}
 
     \begin{block}{}
-        Проблема: одного облака недостаточно, надо получать трехмерные изображения с разных позиций.
+        A single viewpoint leaves some parts of the scene unobserved.
+        Scans from different viewpoints can fill in those gaps.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{figure}
         \includegraphics[width=\textwidth]{images/multiple_point_clouds.jpg}
     \end{figure}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Решение: ``склеиваем'' точки в некоторой общей системе координат.
-
-        Более строго этот процесс называется регистрацией облаков.
+        Registration aligns the scans by bringing them into a common coordinate frame.
     \end{block}
 \end{frame}
 
-\begin{frame}[fragile]{Постановка задачи}
+\begin{frame}[fragile]{Problem statement}
     \begin{block}{}
-        У нас есть два облака точек. Мы хотим найти такое преобразвание,
-        которое ``наиболее точно встраивало'' бы одно облако в другое.
+        Find a transform from source cloud $Q$ to target cloud $P$
+        that aligns their overlapping regions.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Применения:
+        Applications:
         \begin{itemize}
-            \item Локализация робота в карте
-            \item Локализация и одновременное построение карты (Simultaneous localization and mapping)
-            \item Виртуальная и дополненная реальность
+            \item Robot localization in an existing map
+            \item Simultaneous localization and mapping (SLAM)
+            \item Virtual and augmented reality
         \end{itemize}
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Каждое облако задано в системе координат сенсора на момент
-        получения данных. Достаточно найти преобразвания между этими системами координат.
+        For two scans of a static scene, this estimates the relative sensor pose.
     \end{block}
 
 \end{frame}
 
 
-\begin{frame}[fragile]{Классификация регистраций. По количеству облаков}
+\begin{frame}[fragile]{Pairwise and multiview registration}
     \begin{block}{}
-        Попарная регистрация --- нужно зарегистрировать одно облако точек в другом
+        Pairwise registration aligns two clouds.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Множественная регистрация --- есть более двух облаков точек, нужно собрать их вместе в одно
-        большое облако точек. Наивным образом сводится к попарной регистрации.
+        Multiview registration aligns several clouds in a common frame.
+        Chaining pairwise estimates can accumulate drift, so joint methods
+        use constraints between overlapping scans to improve consistency.
     \end{block}
 
 \end{frame}
 
-\begin{frame}[fragile]{Классификация регистраций. По точности}
+\begin{frame}[fragile]{Coarse alignment and refinement}
     \begin{block}{}
-        Точная регистрация --- ошибка должна быть минимальна
+        Fine registration refines an existing alignment to reduce the chosen
+        registration error. Local methods can fail if the initial pose is too far off.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Грубая регистрация --- разрешается большая ошибка. Грубая регистрация обычно используется
-        как начальное приближение для точной.
+        Coarse registration supplies an initial alignment, often when there is
+        little or no prior information about the relative pose.
     \end{block}
 \end{frame}
 
-\begin{frame}[fragile]{Классификация регистраций. По свойствам объекта}
+\begin{frame}[fragile]{Rigid registration}
     \begin{block}{}
-        Жесткая регистрация --- преобразование между облаками точек должно сохранять расстояния.
-        Чаще всего ищут жесткую регистрацию.
+        A rotation and translation preserve distances and handedness.
+        This model applies when the scanned scene does not deform.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{figure}
-        \includegraphics[width=0.5\textwidth]{images/rigid_registration.jpg}
+        \includegraphics[width=0.5\textwidth,height=0.60\textheight,keepaspectratio]{images/rigid_registration.jpg}
     \end{figure}
 \end{frame}
 
-\begin{frame}[fragile]{Классификация регистраций. По свойствам объекта}
+\begin{frame}[fragile]{Nonrigid registration}
     \begin{block}{}
-        Нежесткая регистрация --- преобразование между облаками точек может дополнительно
-        использовать растяжение и инверсию.
+        Nonrigid registration allows changes in shape. For example, a deformable
+        model can bend one part of a surface without moving its other parts in
+        the same way.
     \end{block}
 
-    \pause
+    \pause{}
+
     \begin{figure}
-        \includegraphics[width=0.5\textwidth]{images/nonrigid_registration.jpg}
+        \includegraphics[width=0.5\textwidth,height=0.56\textheight,keepaspectratio]{images/nonrigid_registration.jpg}
     \end{figure}
 
 \end{frame}
 
-\begin{frame}[fragile]{Классификация регистраций. По алгоритму нахождения}
+\begin{frame}[fragile]{Families of registration methods}
     \begin{block}{}
-        Условно есть 5 типов алгоритмов регистрации:
+        Common approaches, which can overlap:
         \begin{itemize}
-            \item Итеративные методы ближайшей точки (Iterative closest point)
-            \item Вероятностные методы
-            \item Методы ключевых точек (Interest points)
-            \item Методы машинного обучения
-            \item Все остальное
+            \item Iterative closest point (ICP)
+            \item Probabilistic methods
+            \item Keypoint and descriptor methods
+            \item Learning-based methods
         \end{itemize}
     \end{block}
 \end{frame}
 
-\begin{frame}[fragile]{Проблемы и ограничения регистраций}
+\begin{frame}[fragile]{What makes registration difficult?}
     \begin{block}{}
-        С регистрацией облаков точек много проблем и нюансов
         \begin{itemize}
-            \item Облака точек могут иметь разное количество точек
-            \item Облака точек могут лишь частично перекрываться
-            \item Облака точек содержат выбросы и координаты зашумлены
-            \item Нахождение регистрации может занимать очень вычислительных ресурсов
-            \item Решение задачи, вообще говоря, неединственно
-            \item Нет однозначного определения близости облаков точек
+            \item Point counts and sampling densities can differ.
+            \item Clouds may overlap only partially.
+            \item Measurements can contain noise and outliers.
+            \item Matching and optimization can be computationally expensive.
+            \item Symmetry or lack of geometric structure can make the pose ambiguous.
+            \item The best alignment can depend on the choice of error function.
         \end{itemize}
     \end{block}
 \end{frame}
 
-\section{Преобразования между облаками точек}
+\section{Transformations between point clouds}
 
-\begin{frame}[fragile]{Аффинные преобразвания}
+\begin{frame}[fragile]{Affine and rigid transformations}
     \begin{block}{}
-        Любая регистрация определяется аффинным преобразованием
+        An affine transformation maps a point $x$ in the source frame to the target frame:
         \[
-            T:\mathbb{R}^3\to\mathbb{R}^3:x \mapsto R x + t,
+            T\colon\mathbb{R}^3\to\mathbb{R}^3,\quad x \mapsto R x + t,
         \]
-        где $t\in\mathbb{R}^3$, $R\in Mat_{3,3}(\mathbb{R})$.
+        where $t\in\mathbb{R}^3$ and $R\in\mathbb{R}^{3\times3}$.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Жесткие регистрации описываются изометриями, т.е. сдвигом и вращением: $R^TR=I$, $\det(R)=1$
+        For the rigid model, $R^T R=I$ and $\det(R)=1$.
+        These constraints make $R$ a proper rotation.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Нежесткие регистрации описываются невырожденными аффинными преобразованиями: $\det(R)\neq 0$.
-    \end{block}
-
-\end{frame}
-
-\section{Итеративные методы ближайшей точки (ICP методы)}
-
-\begin{frame}[fragile]{Схема ICP алгоритмов}
-    \begin{block}{}
-        Пусть нам заданы два облака точек $P=\{p_1,\ldots,p_n\}$ и $Q=\{q_1,\ldots,q_m\}$.
-        Облако $P$ будем называть референсным, а облако $Q$ текущим.
-    \end{block}
-
-    \pause
-
-    \begin{block}{}
-        Задача регистрации заключается в нахождении аффинного преобразвания $T$ такого, что облако
-        $T(Q)\stackrel{def}{=}\{T(q_1),\ldots,T(q_n)\}$ будет ``мало отличаться'' от $P$.
-    \end{block}
-
-    \begin{block}{}
-        Отличие облаков оценивается некотрой функцией потерь $L$, а цель алгоритма 
-        минимизировать эту функцию итеративно подбирая преобразование $T$.
+        An invertible affine model can also represent scaling and shear.
+        More general nonrigid models allow spatially varying deformations.
     \end{block}
 
 \end{frame}
 
-\begin{frame}[fragile]{Схема ICP алгоритмов}
+\section{Iterative closest point (ICP)}
+
+\begin{frame}[fragile]{What ICP aligns}
     \begin{block}{}
-        Алгоритм ICP состоит из шагов
+        Let $P=\{p_1,\ldots,p_n\}$ be the reference (target) cloud and
+        $Q=\{q_1,\ldots,q_m\}$ be the current (source) cloud.
+    \end{block}
+
+    \pause{}
+
+    \begin{block}{}
+        Find a rigid transformation $T(q)=Rq+t$, with $R\in SO(3)$,
+        that aligns
+        $T(Q)=\{T(q_1),\ldots,T(q_m)\}$ with the overlapping part of $P$.
+    \end{block}
+
+    \begin{block}{}
+        ICP alternates between matching points at the current pose and
+        updating the pose to reduce a loss on those matches.
+    \end{block}
+
+\end{frame}
+
+\begin{frame}[fragile]{The ICP loop}
+    \begin{block}{}
+        Start from an initial transformation. At each iteration:
         \begin{itemize}
-            \item Выбор точек из облаков (point selection)
-            \item Нахождение связок между точками (point matching)
-            \item Отклонение связок (point rejection)
-            \item Минимизация ошибки
+            \item Select points to use.
+            \item Match transformed source points to the target.
+            \item Reject or downweight unreliable matches.
+            \item Update the pose using the retained matches.
         \end{itemize}
-        Шаги повторяются пока алгоритм не сойдется (например, превышено максимальное количество итераций)
+        Stop when progress stalls or the iteration budget runs out.
     \end{block}
 
     \begin{figure}
-        \includegraphics[width=0.5\textwidth]{images/icp_scheme.png}
+        \includegraphics[width=0.5\textwidth,height=0.2\textheight,keepaspectratio]{images/icp_scheme.png}
     \end{figure}
 
 \end{frame}
 
-\begin{frame}[fragile]{Схема ICP алгоритмов. Выбор точек}
+\begin{frame}[fragile]{Select points before matching}
     \begin{block}{}
-        Выбор точек (downsampling) в ICP алгоритме помогает
+        Downsampling can help:
         \begin{itemize}
-            \item Снизить количество точек которые надо обрабатывать
-            \item Выкинуть шумы и выбросы для увеличения точности алгоритма
+            \item Reduce the number of points to process.
+            \item Prevent densely sampled regions from dominating the fit.
         \end{itemize}
+        A voxel average can smooth some noise but does not reliably remove outliers.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{figure}
-        \includegraphics[width=0.5\textwidth]{images/icp_downsampling.jpg}
+        \includegraphics[width=0.5\textwidth,height=0.35\textheight,keepaspectratio]{images/icp_downsampling.jpg}
     \end{figure}
 
 \end{frame}
 
-\begin{frame}[fragile]{Схема ICP алгоритмов. Выбор точек}
+\begin{frame}[fragile]{Point selection strategies}
 
     \begin{block}{}
-        Стратегии выбора точек:
+        Examples:
         \begin{itemize}
-            \item Случайный выбор (random sampling)
-            \item Каждый раз выбираем новую точку которая находится на некотором расстоянии от предыдущей (distance limit)
-            \item Разобъем пространство на ячейки в каждой ячеке все точки заменим одной - средним всех точек ячейки (uniform sampling)
+            \item Randomly sample a subset of points.
+            \item Retain points that satisfy a minimum spacing criterion.
+            \item Divide space into voxels and replace the points in each
+                  occupied voxel with their centroid.
         \end{itemize}
     \end{block}
 
 \end{frame}
 
-\begin{frame}[fragile]{Схема ICP алгоритмов. Нахождение связок}
+\begin{frame}[fragile]{Find correspondences}
 
     \begin{block}{}
-        Нахождение связок необходимо для вычисления функции потерь.
+        Under the current transformation, match each selected source point
+        to a reference point before evaluating the loss.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        В связку попадают точка $p$ из референсного облака и точка $q$ из текущего облака, причем
-        просле преобразования $T$ точка $T(q)$ --- ближайшая к $p$ в смысле какой-то метрики.
+        In Euclidean nearest-neighbor matching, pair $q\in Q$ with a point
+        $p\in P$ that minimizes the distance to $T(q)$.
     \end{block}
 
     \begin{figure}
@@ -433,85 +424,91 @@
 
 \end{frame}
 
-\begin{frame}[fragile]{Схема ICP алгоритмов. Нахождение связок}
+\begin{frame}[fragile]{Speed up correspondence search}
 
     \begin{block}{}
-        Лобовое решение имело бы сложность $O(n\cdot m)$, где $n$ --- количество точек в референсном облаке, $m$ --- в текущем облаке.
+        Brute-force matching makes $O(nm)$ distance evaluations per
+        iteration for $n$ reference and $m$ source points.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Конечно, нужно что-то побыстрее. Обычно ускорения добиваются предварительным подсчетом над точками референсного облака.
-        Строится какая-нибудь структура данных которая позволит бысро находить соседнюю точку для заданной. Обычно получаем
-        ускорение до $O(m \log n)$.
-        Примеры таких структур данных:
+        Build a spatial index once for a fixed reference cloud. Tree-based
+        search often approaches $O(m\log n)$ on typical 3D data, but its
+        pruning can be less effective for some point distributions or queries.
+        Other ways to look up candidate correspondences include:
         \begin{itemize}
-            \item multi-z-buffer
-            \item kd-tree
-            \item octree
+            \item Voxel grids
+            \item $k$-d trees
+            \item Octrees
         \end{itemize}
     \end{block}
 
 \end{frame}
 
-\begin{frame}[fragile]{Схема ICP алгоритмов. Нахождение связок. Multi-z-buffer}
+\begin{frame}[fragile]{Correspondence search in a voxel grid}
 
     \begin{block}{}
-        Принцип работы:
+        Grid-based lookup:
         \begin{itemize}
-            \item Разрезаем прострнство на ячейки (воксели)
-            \item Для каждой точки за $O(1)$ находим ее ячейку
-            \item В ячейке любым способом ищем соседей
+            \item Divide space into cells called voxels.
+            \item Compute the cell index from the point coordinates in $O(1)$.
+            \item Search for candidates in that cell and nearby cells.
         \end{itemize}
+        A fixed neighborhood gives a local search. Exact nearest-neighbor
+        search must rule out any unvisited cells.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
         \begin{figure}
-            \includegraphics[width=0.4\textwidth]{images/multi_z_buffer.png}
+            \includegraphics[width=0.4\textwidth,height=0.17\textheight,keepaspectratio]{images/multi_z_buffer.png}
         \end{figure}
     \end{block}
 
 \end{frame}
 
-\begin{frame}[fragile]{Схема ICP алгоритмов. Нахождение связок. Kd-tree}
+\begin{frame}[fragile]{Correspondence search with a $k$-d tree}
 
     \begin{block}{}
-        Принцип работы:
+        How it works:
         \begin{itemize}
-            \item Разрезаем пространство `пополам' каждый раз переключая нормаль плоскости разрезания ($Ox$, $Oy$, $Oz$)
-            \item Этот процесс описывает построение некоторого бинарного дерева
-            \item Поиск ближайшей точки похож на поиск в бинарном дереве
+            \item Split the point set recursively along a coordinate axis.
+            \item Store the resulting partitions as a binary tree.
+            \item Search promising branches first and skip a branch only
+                  when it cannot contain a closer point.
         \end{itemize}
         \begin{figure}
-            \includegraphics[width=0.7\textwidth]{images/kd_tree.jpg}
+            \includegraphics[width=0.7\textwidth,height=0.31\textheight,keepaspectratio]{images/kd_tree.jpg}
         \end{figure}
     \end{block}
 
 \end{frame}
 
-\begin{frame}[fragile]{Схема ICP алгоритмов. Нахождение связок. Octree}
+\begin{frame}[fragile]{Correspondence search with an octree}
 
     \begin{block}{}
-        Принцип работы:
+        How it works:
         \begin{itemize}
-            \item Разрезаем пространство на 8 октантов
-            \item В тех октантах где есть точки повторяем предыдущйи шаг
-            \item Поиск ближайшей точки похож на поиск в 8-арном дереве
+            \item Split a 3D cell into eight child cells.
+            \item Recursively split occupied cells up to a stopping rule.
+            \item Skip cells whose minimum possible distance to the query
+                  exceeds the best distance found so far.
         \end{itemize}
         \begin{figure}
-            \includegraphics[width=0.7\textwidth]{images/octree.png}
+            \includegraphics[width=0.7\textwidth,height=0.29\textheight,keepaspectratio]{images/octree.png}
         \end{figure}
     \end{block}
 
 \end{frame}
 
-\begin{frame}[fragile]{Схема ICP алгоритмов. Удаление связок}
+\begin{frame}[fragile]{Reject unreliable correspondences}
     \begin{block}{}
-        Одной точке из текущего облака может соответствовать несколько точек из референсного.
-        Нам это будет мешать, от таких связок надо избавляться.
+        Several source points may match the same target point. This can
+        happen on surfaces sampled at different densities. Rejection can
+        help when such matches are unreliable or give one region too much weight.
     \end{block}
 
     \begin{figure}
@@ -520,35 +517,36 @@
 
 \end{frame}
 
-\begin{frame}[fragile]{Схема ICP алгоритмов. Удаление связок}
+\begin{frame}[fragile]{Correspondence rejection rules}
     \begin{block}{}
-        Существует несколько алгоритмов удаления связок:
+        Common rules:
         \begin{itemize}
-            \item Удаление определенного процента самых длинных связок
-            \item Удаление связок с длиной больше заданной
-            \item Удаление связок в которых есть задваивание точек
-            \item Удаление связок с длиной больше медианной
-            \item Удаление связок c несогласованными нормалями
-            \item ...
+            \item Trim a fixed fraction of the longest matches.
+            \item Enforce a maximum matching distance.
+            \item Resolve duplicate targets or keep only mutual matches.
+            \item Set a robust distance threshold using the median.
+            \item Reject matches with incompatible surface normals.
         \end{itemize}
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Можно применить сразу несколько алгоритмов
+        You can combine rules. Check that the retained matches still
+        cover enough of the scene to constrain the pose.
     \end{block}
 
 \end{frame}
 
-\begin{frame}[fragile]{Схема ICP алгоритмов. Удаление связок по длине}
+\begin{frame}[fragile]{Reject matches by distance}
     \begin{block}{}
-        Удаление связок с длиной больше заданной интуитивно понятно, но требует подбора
-        максмального значения. Можно высчитывать медианную длину связок по всему облаку
-        или по окрестности
+        Set a maximum correspondence distance in the cloud's units, or
+        adapt it using a robust statistic such as a multiple of the
+        median distance. A threshold that is too tight can discard
+        valid matches when the initial pose is inaccurate.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
         \begin{figure}
@@ -558,13 +556,15 @@
 
 \end{frame}
 
-\begin{frame}[fragile]{Схема ICP алгоритмов. Удаление связок c задваиванием}
+\begin{frame}[fragile]{Resolve duplicate matches}
     \begin{block}{}
-        Удаление связок с задваиванием, гарантирует, что у нас каждой точке текущего облака будет
-        соответствовать одна точка из референсного. Не факт, что это будет ``удачная'' точка.
+        When several source points select the same target, keep the closest
+        of those pairs if you need at most one match per target.
+        Alternatively, keep only pairs that are nearest neighbors in both
+        directions. Neither rule guarantees that a retained match is correct.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
         \begin{figure}
@@ -574,12 +574,15 @@
 
 \end{frame}
 
-\begin{frame}[fragile]{Схема ICP алгоритмов. Удаление связок по нормалям}
+\begin{frame}[fragile]{Reject matches by surface normal}
     \begin{block}{}
-        Удаление связок с по нормалям, убирает точки у которых нормали к поверхности ``сильно'' разнонаправлены.
+        Compare unit normals in the same frame: rotate the source normal
+        by $R$ without translating it. Reject the pair if the angle
+        exceeds a threshold. If normals are unoriented, compare the
+        absolute dot product instead.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
         \begin{figure}
@@ -589,69 +592,62 @@
 
 \end{frame}
 
-\begin{frame}[fragile]{Схема ICP алгоритмов. Функция потерь}
+\begin{frame}[fragile]{Optimize the pose for fixed matches}
     \begin{block}{}
-        Ошибку регистрации облаков можно посчитать когда для каждой точки $q_i$ из текущего облака $Q$ найдена связанная
-        точка $p_i$ из референсного облака $P$.
+        Relabel the retained pairs as $(p_i,q_i)$ for $i=1,\ldots,N$.
+        Here $p_i$ is the matched target point for source point $q_i$.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Обзначим эту ошибку $L(P, Q, T)$, тогда искомое преобразование для жесткой регистрации находится из
-        оптимизационной задачи
+        With those pairs fixed, one iteration seeks a rigid motion
+        that reduces the selected loss:
         \[
-            \hat{T}=\operatorname{argmin}\limits_{T\in \operatorname{Isometry}(\mathbb{R}^3)} L(P, Q, T)
+            \hat{T}\in\mathop{\arg\min}_{T\in SE(3)} L(P,Q,T).
         \]
+        Here $SE(3)$ denotes rotations and translations in 3D, excluding
+        reflections. Recompute the pairs after updating the pose.
     \end{block}
 
 \end{frame}
 
-\begin{frame}[fragile]{Схема ICP алгоритмов. Функции потерь}
+\begin{frame}[fragile]{Point-to-point and point-to-plane losses}
     \begin{block}{}
-        Типы функций потерь:
+        Two choices for the retained pairs:
         \begin{itemize}
-            \item Точка к точке \[L(P,Q,T)=\sum_{i=1}^m\Vert p_i - T(q_i)\Vert^2 \]
-            \item Точка к плоскости \[L(P,Q,T)=\sum_{i=1}^m(n_i (p_i - T(q_i)))^2 \]
-            \item Точка к проекции. Находм ближашую точку в референсном облаке по направлению собственной нормали
-            \item ...
+            \item Point-to-point:
+                  \[L(P,Q,T)=\sum_{i=1}^N \Vert p_i-T(q_i)\Vert^2.\]
+            \item Point-to-plane, with unit target normal $n_i$ at $p_i$:
+                  \[L(P,Q,T)=\sum_{i=1}^N {\bigl(n_i^T(p_i-T(q_i))\bigr)}^2.\]
         \end{itemize}
+        A flat wall leaves sliding along the wall and rotation about its normal unconstrained.
     \end{block}
 \end{frame}
 
-\begin{frame}[fragile]{Известные ICP алгоритмы}
+\begin{frame}[fragile]{ICP variants}
     \only<1>{
         \begin{block}{}
-            Go-ICP --- ищет оптимальное преобразование по всему пространству $Isometry(\mathbb{R}^3)$
-            используя метод ветвей и границ
+            \href{https://arxiv.org/abs/1605.03344}{Go-ICP} combines local
+            ICP with branch and bound to certify the optimum of the
+            Euclidean point-to-point objective within the search domain,
+            up to a tolerance.
         \end{block}
         \begin{block}{}
             \begin{figure}
-                \includegraphics[width=0.7\textwidth]{images/go_icp.png}
+                \includegraphics[width=0.7\textwidth,trim=0 16bp 0 0,clip]{images/go_icp.png}
             \end{figure}
         \end{block}
     }
 
-    \pause
+    \pause{}
 
     \only<2>{
         \begin{block}{}
-            GICP (Generalized-ICP) --- вводит вероятностную модель на распределение точек в облаке. Варьируя параметры вероятностной модели
-            можно получить ICP алгоритмы с функцией потерь точка к точке или точека к плоскости
-        \end{block}
-        \begin{block}{}
-            \begin{figure}
-                \includegraphics[width=0.7\textwidth]{images/gicp.jpg}
-            \end{figure}
-        \end{block}
-    }
-
-    \pause
-
-    \only<3>{
-        \begin{block}{}
-            VGICP (voxelized GICP) --- модфикация GICP в которой пространство разбивается на воксели и по точкам в вокселе
-            оцениваются параметры вероятностного распределения GICP. Хорошо адаптируется для видеокарт.
+            \href{https://www.roboticsproceedings.org/rss05/p21.html}{Generalized ICP (GICP)}
+            uses local covariances for both clouds. Isotropic weights yield
+            point-to-point. Point-to-plane is a limit in which only the
+            target-normal component is penalized.
         \end{block}
         \begin{block}{}
             \begin{figure}
@@ -659,242 +655,252 @@
             \end{figure}
         \end{block}
     }
-\end{frame}
 
-\begin{frame}[fragile]{ICP алгоритмы}
-    \only<1>{
-        \begin{block}{}
-            Плюсы:
-            \begin{itemize}
-                \item Хорошо параллелизуются
-                \item Стабильные и робастные
-                \item Не требуют feature-инжениринга
-                \item Обобщаются на многомерный случай
-                \item Могут быть использованы в связке с другими алгоритмами
-            \end{itemize}
-        \end{block}
-    }
-    \pause
-
-    \only<2>{
-        \begin{block}{}
-            Минусы:
-            \begin{itemize}
-                \item Требуется начальное приближение
-                \item Требуются предварительные вычисления (например построение kd-дерева)
-                \item Медленные из-за необходимости построения связок
-                \item Во время оптимизации могут застрять в локальном минимуме
-            \end{itemize}
-        \end{block}
-    }
-
-\end{frame}
-
-\section{Вероятностные методы}
-
-\begin{frame}[fragile]{Вероятностные методы}
-    \only<1>{
-        \begin{block}{}
-            Основная идея:
-            \begin{itemize}
-                \item Все облака являются выборками из некоторого вероятностного распределения
-                \item Обычно вероятностное распределение это смесь Гауссовых распределений (Gaussian mixture model)
-                \item Оптимальное преобразвание минимизирует ``расстояние'' между этими распределениями
-            \end{itemize}
-        \end{block}
-    }
-
-    \pause
-
-    \only<2>{
-        \begin{block}{}
-            Мы обсудим два метода:
-            \begin{itemize}
-                \item Смесь гауссовских распределений (Gaussian mixture model, GMM)
-                \item Преобразование нормальных распределений (Normal distributions transform, NDT)
-            \end{itemize}
-        \end{block}
-    }
-\end{frame}
-
-\begin{frame}[fragile]{Вероятностные методы. GMM}
-    \only<1>{
-        \begin{block}{}
-            Для начала нам потребуется несколько предварительных сведений
-        \end{block}
-    }
-    \only<2>{
-        \begin{block}{}
-            Любое облако $C$ можно описать как смесь гауссовых распределений.
-
-            Допустим, что облако точек $C$ описывается смесью $N_C$ гауссовских распределений. Пусть
-            \begin{itemize}
-                \item вес $i$-го рапределения -- $\phi_i^C$
-                \item плотность $i$-го гауссовского распределения
-                      \[
-                          f_i^C(r)=\Gamma(r; \mu_i^c, \Sigma_i^C)
-                      \]
-            \end{itemize}
-            Тогда плотность распределения облака
-            \[
-                f^C(r)=\sum_{i=1}^{N_C}\phi_i^C f_i^C(r)
-            \]
-        \end{block}
-    }
-
-    \pause
+    \pause{}
 
     \only<3>{
         \begin{block}{}
-            Если к облаку применить преобразование $T$ задаваемое сдвигом $t$ и матрицей $R$, то плотность распределения
-            изменится следующим образом
+            \href{https://staff.aist.go.jp/shuji.oishi/assets/papers/preprint/VoxelGICP_ICRA2021.pdf}{Voxelized GICP (VGICP)}
+            aggregates point distributions into target voxels, replacing
+            individual nearest-neighbor queries with voxel lookup. The
+            method admits parallel implementations.
+        \end{block}
+        \begin{block}{}
+            \begin{figure}
+                \includegraphics[width=0.7\textwidth]{images/gicp.jpg}
+            \end{figure}
+        \end{block}
+    }
+\end{frame}
+
+\begin{frame}[fragile]{When to use local ICP}
+    \only<1>{
+        \begin{block}{}
+            Strengths:
+            \begin{itemize}
+                \item Correspondence queries can run in parallel.
+                \item Point-to-point ICP needs no feature descriptors.
+                \item Basic point-to-point ICP extends beyond 3D.
+                \item ICP can refine a coarse pose from another method.
+            \end{itemize}
+        \end{block}
+    }
+    \pause{}
+
+    \only<2>{
+        \begin{block}{}
+            Limitations:
+            \begin{itemize}
+                \item Local variants need a sufficiently close starting pose.
+                \item Repeated correspondence search can dominate the runtime.
+                \item Low overlap, outliers, and repeated structure can produce
+                      a wrong fit even when the loss is small.
+                \item A low residual does not rule out unconstrained motion.
+            \end{itemize}
+        \end{block}
+    }
+
+\end{frame}
+
+\section{Probabilistic methods}
+
+\begin{frame}[fragile]{Probabilistic registration}
+    \only<1>{
+        \begin{block}{}
+            Represent one or both point clouds by spatial probability models.
+            Then choose a rigid transform that improves the fit.
+            \begin{itemize}
+                \item Compare two densities, or score transformed points under a target model.
+                \item The objective need not assign each source point to one target point.
+            \end{itemize}
+        \end{block}
+    }
+
+    \pause{}
+
+    \only<2>{
+        \begin{block}{}
+            Two approaches:
+            \begin{itemize}
+                \item Gaussian mixture model (GMM): fit a density to each cloud and compare the densities.
+                \item Normal distributions transform (NDT): model the target locally in a voxel grid.
+            \end{itemize}
+        \end{block}
+    }
+\end{frame}
+
+\begin{frame}[fragile]{Gaussian mixtures}
+    \only<1>{
+        \begin{block}{}
+            A point cloud is a finite collection of samples. We can replace it
+            by a smooth density to compare clouds without hard point matches.
+        \end{block}
+    }
+    \only<2>{
+        \begin{block}{}
+            Model cloud $C$ by a mixture of $N_C$ Gaussians with weights
+            $\phi_i^C\geq0$ summing to one. Write
+            $f_i^C(r)=\Gamma(r;\mu_i^C,\Sigma_i^C)$ for component $i$,
+            with mean $\mu_i^C$ and covariance $\Sigma_i^C$.
+            The mixture density is
             \[
-                f^{T(C)}(r)=\sum_{i=1}^{N_c} \phi_i^C f_i^{T(C)}(r)
-            \]
-            где
-            \[
-                f_i^{T(C)}(r)=\Gamma(r; \mu_i^C + t, R \Sigma_i^C R^T)
+                f^C(r)=\sum_{i=1}^{N_C}\phi_i^C f_i^C(r).
             \]
         \end{block}
     }
 
-    \pause
+    \pause{}
+
+    \only<3>{
+        \begin{block}{}
+            When $T(r)=Rr+t$ moves the cloud, it moves each component mean by
+            the same transform and rotates its covariance:
+            \[
+                f^{T(C)}(r)=\sum_{i=1}^{N_C}\phi_i^C f_i^{T(C)}(r),
+            \]
+            where
+            \[
+                f_i^{T(C)}(r)=\Gamma(r;R\mu_i^C+t,R\Sigma_i^C R^T).
+            \]
+            The weights are unchanged.
+        \end{block}
+    }
+
+    \pause{}
 
     \only<4>{
         \begin{block}{}
-            Мы хотим найти преобразование $T$ при котором распределение $f^P$ референсного облака как можно меньше отличалось
-            от распределения $f^{T(Q)}$ преобразованного текущего облака $Q$.
+            Transform the source cloud $Q$ to bring its density
+            $f^{T(Q)}$ close to the target density $f^P$.
         \end{block}
         \begin{block}{}
-            В методе GMM расстояние между вероятностными распределениями вычисляется как интегральная $L_2$ норма
+            One choice is the squared $L_2$ discrepancy:
             \[
-                d(f_1, f_2)=\int_{\mathbb{R}^3} (f_1(r)-f_2(r))^2dr
+                \int_{\mathbb{R}^3} {(f_1(r)-f_2(r))}^2\,dr.
             \]
         \end{block}
     }
 
-    \pause
+    \pause{}
 
     \only<5>{
         \begin{block}{}
-            В итоге мы получаем задачу минимизации
+            For proper rigid transforms $T\in SE(3)$, solve
             \[
-                \hat{T}=\operatorname{argmin}\limits_{T\in\operatorname{Isometry(\mathbb{R}^3)}}\int_{\mathbb{R}^3} (f^{T(Q)}(r)-f^P(r))^2dr
+                \widehat T\in\operatorname*{argmin}_{T\in SE(3)}
+                           \int_{\mathbb{R}^3} {(f^{T(Q)}(r)-f^P(r))}^2\,dr.
             \]
         \end{block}
         \begin{block}{}
-            Поскольку величины
+            Rigid transforms preserve volume, so the two squared-density
+            integrals in the expansion are constant. The same transform maximizes
             \[
-                \int_{\mathbb{R}^3} f^P(r)^2dr \quad \mbox{ и } \quad  \int_{\mathbb{R}^3} f^{T(Q)}(r)^2dr
-            \]
-            не зависят от $T$ то задача минимизации сводится к следующей
-            \[
-                \hat{T}=\operatorname{argmin}\limits_{T\in\operatorname{Isometry(\mathbb{R}^3)}}\int_{\mathbb{R}^3}(-2\cdot f^{T(Q)}(r) \cdot f^P(r))dr
+                \int_{\mathbb{R}^3} f^{T(Q)}(r) f^P(r)\,dr.
             \]
         \end{block}
     }
 
-    \pause
+    \pause{}
 
     \only<6>{
         \begin{block}{}
-            Эта задача может быть решена $EM$-алгоритмом или с помощью $SVM$.
-
-            Алгоритм вычислительно тяжелый. Поэтому люди искали альтернативы
+            For each of the $N_P N_Q$ Gaussian pairs, integrate
+            \[
+                \int_{\mathbb R^3}\Gamma(r;\mu_1,\Sigma_1)
+                        \Gamma(r;\mu_2,\Sigma_2)\,dr
+                =\Gamma(\mu_1;\mu_2,\Sigma_1+\Sigma_2).
+            \]
+            Weight and sum these terms to obtain the overlap to maximize.
+        \end{block}
+        \begin{block}{}
+            Coherent Point Drift instead maximizes the target-sample likelihood
+            under a transformed source GMM (via expectation maximization).
         \end{block}
     }
 \end{frame}
 
 
-\begin{frame}[fragile]{Вероятностные методы. NDT}
+\begin{frame}[fragile]{Normal distributions transform}
     \only<1>{
         \begin{block}{}
-            Идея метода NDT похожа на GMM, но мы делаем несколько инженерных упрощений:
+            In point-to-distribution NDT, the target cloud $P$ defines a
+            voxel grid of local Gaussian models.
             \begin{itemize}
-                \item Мы разбиваем референсное облако на воксели и считаем, что внутри вокселя точки распределены как смесь нормального и равномерного распределения
-                \item Параметры нормального распределения оцениваются по координатам точек вокселя
-                \item Для нахождения оптимального преобразвания мы применяем метод максимального правдоподобия к облаку $T(Q)$ и используем плотность распределения
-                      референсного облака
+                \item Estimate each local mean and covariance from points in that voxel.
+                \item Transform the source points and score them against nearby target models.
+                \item A broad background component can account for clutter or outliers.
             \end{itemize}
         \end{block}
     }
     \only<2>{
         \begin{block}{}
-            Обсудим алгоритм подробнее.
-
-            Пусть референсное облако разбито на воксели $\{V_1,\ldots,V_N\}$.
-
-            Рассмотрим произвольный воксель $V$. Пусть он содержит точки ${x_1,\ldots,x_{k_V}}$
-
-            Будем считать, что внутри вокселя распределение точек является смесью нормального и равномерного.
+            Let an occupied target voxel $V$ contain points $x_1,\ldots,x_{k_V}$.
+            For $k_V\geq2$, estimate
             \[
-                p_V(r)=\phi_1 \Gamma(r; \mu_V, \Sigma_V) + \phi_2 p_2
+                \mu_V=\frac{1}{k_V}\sum_{i=1}^{k_V}x_i,\qquad
+                \Sigma_V=\frac{1}{k_V-1}
+                           \sum_{i=1}^{k_V}(x_i-\mu_V){(x_i-\mu_V)}^T.
             \]
-            причем
-            \[
-                \mu_V=\frac{1}{k_V}\sum_{i=1}^{k_V} x_i \quad\;\;\;
-                \Sigma_V = \frac{1}{k_V-1}\sum_{i=1}^{k_V}(x_i-\mu_V)(x_i-\mu_V)^T
-            \]
+            Omit voxels with insufficient samples. Regularize small covariance
+            eigenvalues before inversion: points on a plane can make
+            the sample covariance singular.
         \end{block}
     }
 
-    \pause
+    \pause{}
 
     \only<3>{
         \begin{block}{}
-            Искомое преобразование $T$ должно максимизировать вероятность того что облако $T(Q)$ получено из
-            распределения облака $P$.
-
-            Таким образом мы получаем задачу оптимизации
+            A likelihood-based formulation with a fixed set of source points is
             \[
-                \hat{T}=\operatorname{argmin}\limits_{T\in\operatorname{Isometry(\mathbb{R}^3)}} \prod_{i=1}^m p_{V(T(q_i))}(T(q_i))
+                \widehat T\in\operatorname*{argmax}_{T\in SE(3)}
+                      \sum_{i=1}^{m}\log p_{V(T(q_i))}(T(q_i)).
             \]
-            где $V(r)$ это воксель в который попадает точка с радиус вектором $r$
+            Here $V(r)$ contains $r$, and $p_V$ is a positive local model score.
+            Use a consistent background score for points outside usable voxels.
+            The sum of logs has the same maximizer as the product of positive scores.
         \end{block}
     }
 
-    \pause
+    \pause{}
 
     \only<4>{
         \begin{block}{}
-            В алгоритме NDT минимизируемую функцю $p_V$ заменяют на функцию вида
+            Practical NDT variants can maximize a sum of smooth local scores:
             \[
-                \tilde{p}_V(r) = c_1 \exp\left( \frac{-c_2}{2}(r-\tilde{\mu}_v)^T \tilde{\Sigma}_V^{-1}(r-\tilde{\mu}_V)\right)
+                \widetilde p_V(r)=
+                c_1\exp\left(-\frac{c_2}{2}{(r-\mu_V)}^T
+                                \Sigma_V^{-1}(r-\mu_V)\right),
+                \qquad c_1,c_2>0.
             \]
-
-            Она ведет себя похожим образом, и более того такая ``замена'' позволяет записать простые аналитические выражения
-            для градиента и гессиана минимизируемой функции.
-
-            Это в свою очередь позволяет быстро решить задачу оптимизации с помощью методов второго порядка.
+            This is a different objective from the product above.
+            Derivatives within a voxel support Newton-type or related local updates.
+            Voxel size and the policy at voxel boundaries affect the result.
         \end{block}
     }
-
-    \pause
-
 \end{frame}
 
-\begin{frame}[fragile]{Вероятностные алгоритмы}
+\begin{frame}[fragile]{Probabilistic methods: trade-offs}
     \only<1>{
         \begin{block}{}
-            Плюсы:
+            Advantages:
             \begin{itemize}
-                \item Хорошо параллелизуются
-                \item Стабильные и робастные
-                \item Не требуют feature-инжиниринга
-                \item Обобщается на многомерный случай
-                \item Могут быть использованы в связке с другими алгоритмами
-                \item Работают быстрее ICP так как не требуют вычисления связок точек
+                \item No hard point-to-point matching step in the objectives shown.
+                \item Local models summarize many target points.
+                \item Scoring terms can often be evaluated in parallel.
+                \item A background model can reduce sensitivity to outliers.
             \end{itemize}
         \end{block}
     }
-    \pause
+    \pause{}
 
     \only<2>{
         \begin{block}{}
-            Минусы:
+            Limitations:
             \begin{itemize}
-                \item Требуется начальное приближение
-                \item Во время оптимизации могут застрять в локальном минимуме
+                \item Local optimizers still need a sufficiently good initial pose.
+                \item Model scale and overlap affect the shape of the objective.
+                \item Runtime depends on how many mixture components or voxels are evaluated.
             \end{itemize}
         \end{block}
     }
@@ -903,113 +909,110 @@
 
 
 
-\section{Методы ключевых точек}
+\section{Keypoint methods}
 
-\begin{frame}[fragile]{Методы ключевых точек}
+\begin{frame}[fragile]{Keypoints}
     \begin{block}{}
-        Часто в облаке не все точки полезны и нужны.
-
-        Пример: большая часть точек на ровной стене не несет полезной информации.
+        Points in the middle of a flat wall usually look alike.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Идея: найти ``интресные'' точки и оставить в облаке только их.
+        A detector selects locations likely to be found again in the other scan.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Какие точки ``интересные''?
+        What makes a location distinctive?
         \begin{itemize}
-            \item Углы объектов
-            \item Переход цвета или интенсивности
-            \item Границы объектов
+            \item A corner, edge, or strong change in local geometry.
+            \item A repeatable transition in color or intensity, when available.
         \end{itemize}
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Далее ``интересные'' точки будет называть ключевыми.
+        Use the selected \emph{keypoints} to initialize a later dense fit.
     \end{block}
 \end{frame}
 
-\begin{frame}[fragile]{Методы ключевых точек. Дескрипторы}
+\begin{frame}[fragile]{Local descriptors}
     \begin{block}{}
-        Какие найти ключевые точки?
+        A detector decides where to look. A descriptor summarizes what
+        the neighborhood at that location looks like.
         \begin{itemize}
-            \item Посчитать геометрические характеристики ее окретсности
-            \item Переход цвета или интенсивности
-            \item Границы объектов
+            \item Surface geometry, such as relative normal directions.
+            \item Color or intensity patterns, when repeatable across scans.
         \end{itemize}
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Такие характеристики называются локальными дескрипторами.
+        Compare descriptors across scans to propose point correspondences.
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
-        Основное требование к дескрипторам --- они должны быть инвариантны относительно преобразований используемых в регистрации.
-        Так как мы чаще всего используем жесткие регистрации, то требуется инвариантность относительно изометрий.
+        For rigid registration, aim for a similar descriptor after rotation
+        and translation. Use relative measurements or a repeatable local
+        reference frame. Noise and occlusion still affect repeatability.
     \end{block}
 
 \end{frame}
 
-\begin{frame}[fragile]{Методы ключевых точек. Простешие дескрипторы}
+\begin{frame}[fragile]{Simple neighborhood measurements}
     \begin{block}{}
-        Примеры локальных дескрипторов:
+        Examples of measurements used in descriptors:
         \begin{itemize}
-            \item нормаль к поверхности в точке
-            \item кривизны поверхности в точке
-            \item плотность точек в окрестности
+            \item Surface normals: they rotate with the cloud, so use relative angles.
+            \item Curvature or the eigenvalues of a local scatter matrix.
+            \item Point density: useful, but sensitive to range and sampling.
         \end{itemize}
     \end{block}
 
-    \pause
+    \pause{}
 
     \begin{block}{}
         \begin{figure}
-            \includegraphics[width=0.4\textwidth]{images/simple_descriptor.jpg}
+            \includegraphics[width=0.4\textwidth,height=0.22\textheight,keepaspectratio]{images/simple_descriptor.jpg}
         \end{figure}
     \end{block}
 
 \end{frame}
 
 
-\begin{frame}[fragile]{Методы ключевых точек. Продвинутые дескрипторы}
+\begin{frame}[fragile]{Descriptors and local reference frames}
     \only<1>{
         \begin{block}{}
-            Придумано множество дескрипторов:
+            Examples of different roles:
             \begin{itemize}
-                \item Point Feature Histogram (PFH)
-                \item Signature of Histograms OrienTations (SHOT)
-                \item Intinsic shape signature (ISS)
-                \item BOrder Aware Repeatable Directions (BOARD)
-                \item ...
+                \item Descriptor: Point Feature Histogram (PFH), or SHOT\@.
+                \item Keypoint detector: the ISS (Intrinsic Shape Signatures) detector.
+                \item Local reference frame: BOrder Aware Repeatable Directions (BOARD).
             \end{itemize}
         \end{block}
     }
 
-    \pause
+    \pause{}
 
     \only<2>{
         \begin{block}{}
-            Для примера обсудим SHOT дескриптор. Он вычисляется следующим образом:
+            SHOT (Signature of Histograms of OrienTations):
             \begin{itemize}
-                \item Для каждой точки облака подсчитать какую либо характеристику (например угол между нормалью в точке и осью z)
-                \item Для каждой точки выбрать окрестность и по всем точкам из окрестности построить гистограмму выбранной характеристики
-                \item Данная гистограмма и будет дескрипторам точки
+                \item Construct a repeatable local frame at the keypoint.
+                \item Divide the support neighborhood into spatial bins in that frame.
+                \item In each bin, histogram the cosines of the angles between
+                      neighboring normals and the keypoint normal. Combine the histograms into one descriptor.
             \end{itemize}
         \end{block}
     }
 
-    \pause
+    \pause{}
 
     \only<3>{
         \begin{block}{}
@@ -1020,57 +1023,75 @@
     }
 \end{frame}
 
-\begin{frame}[fragile]{Методы ключевых точек. Регистрация}
+\begin{frame}[fragile]{From descriptors to a pose}
     \only<1>{
         \begin{block}{}
-            \begin{itemize}
-                \item Как только получены дескрипторы всех точек можно начинать процесс регистрации.
-                \item Теперь сопоставлять между собой мы будем не сами координаты точек, а их локальные дескрипторы.
-                \item Сопоставляя дескрипторы мы получаем связки между точками
-                \item Перед сопоставлением дескрипторов можно уменьшить количество точек в референсном и текущем облаке, например с помощью кластеризации.
-                \item Как только получены связки можно вернутся к шагам алгоритма ICP
-            \end{itemize}
+            \begin{enumerate}
+                \item Detect keypoints and compute descriptors in both clouds.
+                \item Match descriptors to propose source-target point pairs.
+                \item Use RANSAC to fit poses from non-collinear triples, then test each pose on the other matches.
+                \item Verify geometric agreement and overlap, then optionally run ICP to refine the pose.
+            \end{enumerate}
         \end{block}
     }
 \end{frame}
 
-\begin{frame}[fragile]{Методы ключевых точек}
+\begin{frame}[fragile]{Keypoint methods: trade-offs}
     \only<1>{
         \begin{block}{}
-            Плюсы:
+            Advantages:
             \begin{itemize}
-                \item Дают хорошее начальное приближение
-                \item Большой набор готовых дескрипторов
-                \item Можно использовать как начальное приближение для более точных алгоритмов регистрации
+                \item Distinctive, repeatable features can give an initial pose without close alignment.
+                \item Sparse matching can reduce the number of candidate pairs.
             \end{itemize}
         \end{block}
     }
 
-    \pause
+    \pause{}
 
     \only<2>{
         \begin{block}{}
-            Минусы:
+            Limitations:
             \begin{itemize}
-                \item Не дают точного решения
-                \item Медленно работают
+                \item Repeated structures, weak texture, or little overlap create ambiguous matches.
+                \item Normals and descriptors have a computational cost.
+                \item A fit to sparse matches may need dense refinement.
             \end{itemize}
         \end{block}
     }
 
 \end{frame}
 
-\begin{frame}[fragile]{}
-    \begin{block}{}
-        В этом обзоре мы не обсудили регистрации точек методами машинного обучения, но это слишком большая тема 
-        чтобы уместить ее в этой презентации. Здесь стоит сказать, что лидерами в этой области являются нейронные
-        сети.
-        \newline
-        \newline
-        \newline
-        Спасибо за внимание!
+\begin{frame}[fragile]{Putting the methods together}
+    \begin{block}{Coarse alignment}
+        If the starting pose is unknown, use distinctive keypoint matches and
+        check that their inliers span the shared geometry. If odometry
+        already gives a close pose, begin from that estimate.
     \end{block}
 
+    \pause{}
+
+    \begin{block}{Refinement and verification}
+        Refine with ICP or NDT and check overlap and weak pose directions before
+        using the result. For example, a scan of one flat wall can have a
+        small point-to-plane residual while leaving three pose directions
+        unconstrained.
+    \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Further reading}
+    \begin{block}{Density methods}
+        \begin{itemize}
+            \item \href{https://doi.org/10.1109/TPAMI.2010.223}{Jian and Vemuri: Gaussian mixture models for point-set registration}.
+            \item \href{https://arxiv.org/abs/0905.2635}{Myronenko and Song: Coherent Point Drift}.
+            \item \href{https://pcl.readthedocs.io/projects/tutorials/en/master/normal_distributions_transform.html}{Point Cloud Library: Normal Distributions Transform}.
+        \end{itemize}
+    \end{block}
+    \begin{block}{Local descriptors}
+        \begin{itemize}
+            \item \href{https://cris.unibo.it/handle/11585/96868}{Tombari, Salti, and Di Stefano: SHOT}.
+        \end{itemize}
+    \end{block}
 \end{frame}
 
 \end{document}
